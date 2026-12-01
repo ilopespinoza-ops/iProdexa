@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iProdexa – Registro de Empresa</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+body { background:#f3f4f6; color:#111827; }
+.reg-top { background:#16a34a; color:#fff; padding:22px 6vw; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.reg-top h1 { font-size:22px; }
+.reg-top a { color:#fff; text-decoration:none; font-weight:600; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:9px; }
+.reg-main { max-width:900px; margin:26px auto 60px; padding:0 16px; }
+.seccion { background:#fff; border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.seccion h2 { font-size:17px; color:#16a34a; margin-bottom:6px; }
+.seccion p.desc { color:#6b7280; font-size:13px; margin-bottom:14px; }
+label { display:block; font-size:13px; font-weight:600; color:#374151; margin:10px 0 4px; }
+input, select, textarea { width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:9px; font-size:14px; background:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.btn-green { background:#16a34a; color:#fff; border:none; border-radius:10px; padding:11px 18px; font-weight:600; font-size:14px; cursor:pointer; margin-top:14px; }
+.btn-green:hover { background:#15803d; }
+.btn-block { width:100%; padding:14px; font-size:16px; }
+.fila { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:12px; margin-bottom:10px; position:relative; }
+.quitar { position:absolute; top:8px; right:10px; background:#fee2e2; color:#b91c1c; border:none; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:600; font-size:12px; }
+.error-box { background:#fee2e2; color:#b91c1c; border-radius:10px; padding:12px; font-size:14px; margin-bottom:14px; display:none; }
+.ok-panel { text-align:center; }
+.ok-panel .cue-box { background:#f0fdf4; border:2px dashed #16a34a; border-radius:14px; padding:20px; margin:18px auto; max-width:420px; }
+.ok-panel .cue-box .cue { font-size:34px; font-weight:800; letter-spacing:4px; color:#16a34a; }
+</style>
+</head>
+<body>
+
+<header class="reg-top">
+  <h1>✓ iProdexa · Registro de Empresa</h1>
+  <a href="/">← Volver al Login</a>
+</header>
+
+<main class="reg-main">
+
+<div class="error-box" id="error-box"></div>
+
+<div id="form-registro">
+  <div class="seccion">
+    <h2>🏢 Datos de la empresa</h2>
+    <p class="desc">Información fiscal general de la empresa.</p>
+    <label>Razón social *</label>
+    <input id="razon-social" placeholder="Ej: Distribuidora Comercial, S.A.">
+    <label>Nombre comercial *</label>
+    <input id="nombre-comercial" placeholder="Ej: Tienda La Bendición">
+    <label>Régimen de afiliación al IVA *</label>
+    <select id="regimen-iva">
+      <option value="">Selecciona el régimen…</option>
+      <option>Régimen General del IVA</option>
+      <option>Pequeño Contribuyente</option>
+      <option>Pequeño Contribuyente Electrónico</option>
+      <option>Agrupado</option>
+      <option>Especial</option>
+    </select>
+    <label>Datos de contacto *</label>
+    <input id="contacto" placeholder="Correo y/o teléfono de contacto">
+    <label>Tipo de empresa *</label>
+    <select id="tipo-empresa">
+      <option value="">Selecciona el tipo de empresa…</option>
+      <option value="comercial">Empresa comercial (vende productos)</option>
+      <option value="servicios">Empresa de servicios (vende servicios)</option>
+    </select>
+    <label id="lbl-giro" hidden>¿Qué tipo de productos o servicios vende? *</label>
+    <select id="giro" hidden><option value="">Selecciona primero el tipo de empresa…</option></select>
+  </div>
+
+  <div class="seccion">
+    <h2>📑 Frases contables</h2>
+    <p class="desc">Frases asignadas por la SAT (ej: "PAGO TRIMESTRAL DEL IVA"). Agrega las que correspondan.</p>
+    <div id="frases-container"></div>
+    <button class="btn-green" id="btn-add-frase">+ Agregar frase contable</button>
+  </div>
+
+  <div class="seccion">
+    <h2>🏬 Establecimientos comerciales</h2>
+    <p class="desc">Cada local de la empresa. Puede dejarlo vacío solo si agregas al menos un bazar.</p>
+    <div id="estab-container"></div>
+    <button class="btn-green" id="btn-add-estab">+ Agregar establecimiento</button>
+  </div>
+
+  <div class="seccion">
+    <h2>🎪 Bazar</h2>
+    <p class="desc">Puestos temporales en bazares o ferias. Puede dejarlo vacío solo si agregas al menos un establecimiento.</p>
+    <div id="bazar-container"></div>
+    <button class="btn-green" id="btn-add-bazar">+ Agregar bazar</button>
+  </div>
+
+  <div class="seccion">
+    <h2>👤 Usuario maestro (administrador)</h2>
+    <p class="desc">Este usuario podrá hacer cualquier cambio dentro del sistema de la empresa.</p>
+    <div class="grid">
+      <div><label>Nombre de usuario *</label><input id="mu-username" placeholder="Ej: jair"></div>
+      <div><label>Correo *</label><input id="mu-correo" type="email" placeholder="correo@empresa.com"></div>
+      <div><label>Contraseña (PIN de 4 a 8 dígitos) *</label><input id="mu-contra" placeholder="Solo números"></div>
+    </div>
+    <div class="grid" style="margin-top:4px">
+      <div><label>Establecimiento según la SAT *</label><select id="mu-establecimiento"><option value="">Primero agrega establecimientos</option></select></div>
+      <div><label>Selección de bodega</label><select id="mu-bodega"><option value="">Primero agrega establecimientos</option></select></div>
+    </div>
+  </div>
+
+  <button class="btn-green btn-block" id="btn-registrar">Registrar empresa</button>
+</div>
+
+<div id="registro-ok" class="seccion ok-panel" hidden>
+  <h2>✅ ¡Registro exitoso!</h2>
+  <p class="desc">Guarda este código: es el <b>CUE (Código Único Empresarial)</b> con el que tu empresa ingresará al sistema.</p>
+  <div class="cue-box">
+    <div style="font-size:13px;color:#6b7280">TU CUE DE ACCESO</div>
+    <div class="cue" id="cue-final"></div>
+    <button class="btn-green" id="btn-copiar-cue" style="margin-top:10px">📋 Copiar CUE</button>
+  </div>
+  <p class="desc">Al continuar irás al login: primero ingresa el CUE, luego tu usuario y PIN.</p>
+  <a href="/" class="btn-green" style="display:inline-block;text-decoration:none;margin-top:6px">Ir al Login →</a>
+</div>
+
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let frases = [];
+let establecimientos = [];
+let bazares = [];
+const GIROS = {
+  comercial: ['Comestibles / Minimarket', 'Ropa y Calzado', 'Ferretería', 'Farmacia', 'Electrónicos', 'Papelería', 'Muebles y Hogar', 'Abarrotería / Distribuidora', 'Otros productos'],
+  servicios: ['Restaurante / Comida', 'Barbería y Salón de Belleza', 'Taller Mecánico', 'Lavandería', 'Reparación de Electrónicos', 'Servicios Profesionales', 'Transporte', 'Otros servicios']
+};
+
+$('#tipo-empresa').addEventListener('change', e => {
+  const t = e.target.value;
+  const sel = $('#giro'), lbl = $('#lbl-giro');
+  sel.hidden = !t; lbl.hidden = !t;
+  sel.innerHTML = t
+    ? '<option value="">Selecciona…</option>' + GIROS[t].map(g => `<option>${g}</option>`).join('')
+    : '<option value="">Selecciona primero el tipo de empresa…</option>';
+});
+
+function mostrarError(msg) {
+  const b = $('#error-box');
+  b.textContent = '⚠️ ' + msg;
+  b.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- Frases contables ----------
+function renderFrases() {
+  const c = $('#frases-container');
+  if (!frases.length) { c.innerHTML = '<p class="desc" style="margin:0">Aún no has agregado frases contables.</p>'; return; }
+  c.innerHTML = frases.map((f, i) => `
+    <div class="fila">
+      <button class="quitar" data-i="${i}" data-t="frase">Quitar</button>
+      <div class="grid">
+        <div><label>Nombre *</label><input data-f="${i}" data-c="nombre" value="${f.nombre}" placeholder="Ej: PAGO TRIMESTRAL DEL IVA"></div>
+        <div><label>Tipo *</label><input data-f="${i}" data-c="tipo" value="${f.tipo}" placeholder="Ej: Pago de IVA"></div>
+        <div><label>Escenario *</label><input data-f="${i}" data-c="escenario" value="${f.escenario}" placeholder="Ej: Ventas y compras gravadas"></div>
+        <div><label>Fecha de resolución</label><input type="date" data-f="${i}" data-c="fecha" value="${f.fecha}"></div>
+        <div><label>Resolución</label><input data-f="${i}" data-c="resolucion" value="${f.resolucion}" placeholder="Ej: SAT-DSI-2024-1234"></div>
+      </div>
+    </div>`).join('');
+}
+$('#btn-add-frase').addEventListener('click', () => {
+  frases.push({ nombre:'', tipo:'', escenario:'', fecha:'', resolucion:'' });
+  renderFrases();
+});
+
+// ---------- Establecimientos ----------
+function renderEstab() {
+  const c = $('#estab-container');
+  if (!establecimientos.length) { c.innerHTML = '<p class="desc" style="margin:0">Aún no has agregado establecimientos. Agrega al menos uno.</p>'; }
+  else {
+    c.innerHTML = establecimientos.map((e, i) => `
+      <div class="fila">
+        <button class="quitar" data-i="${i}" data-t="estab">Quitar</button>
+        <div class="grid">
+          <div><label>Código SAT *</label><input data-e="${i}" data-c="codigo" value="${e.codigo}" placeholder="Ej: 1"></div>
+          <div><label>Nombre comercial</label><input data-e="${i}" data-c="nombre" value="${e.nombre}" placeholder="Ej: Tienda Central"></div>
+          <div><label>Dirección fiscal *</label><input data-e="${i}" data-c="direccion" value="${e.direccion}" placeholder="Zona 1, Guatemala"></div>
+          <div><label>Código postal</label><input data-e="${i}" data-c="postal" value="${e.postal}" placeholder="09001"></div>
+          <div><label>Departamento *</label><input data-e="${i}" data-c="departamento" value="${e.departamento}" placeholder="Guatemala"></div>
+          <div><label>Municipio *</label><input data-e="${i}" data-c="municipio" value="${e.municipio}" placeholder="Guatemala"></div>
+        </div>
+      </div>`).join('');
+  }
+  // Actualizar selects del usuario maestro
+  const opts = establecimientos.map((e, i) => `<option value="${i + 1}">${i + 1} · ${e.codigo} — ${e.nombre || 'Sin nombre'}</option>`).join('');
+  const selE = $('#mu-establecimiento'), selB = $('#mu-bodega');
+  const vE = selE.value, vB = selB.value;
+  selE.innerHTML = opts || '<option value="">Primero agrega establecimientos</option>';
+  selB.innerHTML = (opts || '<option value="">Primero agrega establecimientos</option>') + (opts ? '<option value="">(mismo que el establecimiento SAT)</option>' : '');
+  if (vE && vE <= establecimientos.length) selE.value = vE;
+  if (vB && vB <= establecimientos.length) selB.value = vB;
+}
+$('#btn-add-estab').addEventListener('click', () => {
+  establecimientos.push({ codigo:'', nombre:'', direccion:'', postal:'', departamento:'', municipio:'' });
+  renderEstab();
+});
+
+// ---------- Bazares ----------
+function renderBazares() {
+  const c = $('#bazar-container');
+  if (!bazares.length) { c.innerHTML = '<p class="desc" style="margin:0">Aún no has agregado bazares.</p>'; return; }
+  c.innerHTML = bazares.map((b, i) => `
+    <div class="fila">
+      <button class="quitar" data-i="${i}" data-t="bazar">Quitar</button>
+      <div class="grid">
+        <div><label>Nombre del Bazar *</label><input data-z="${i}" data-c="nombre" value="${b.nombre}" placeholder="Ej: Bazar Feria de Todos los Santos"></div>
+        <div><label>Lugar *</label><input data-z="${i}" data-c="lugar" value="${b.lugar}" placeholder="Ej: Parque Central, Antigua Guatemala"></div>
+        <div><label>Fecha de inicio *</label><input type="date" data-z="${i}" data-c="inicio" value="${b.inicio}"></div>
+        <div><label>Fecha de final *</label><input type="date" data-z="${i}" data-c="fin" value="${b.fin}"></div>
+      </div>
+    </div>`).join('');
+}
+$('#btn-add-bazar').addEventListener('click', () => {
+  bazares.push({ nombre:'', lugar:'', inicio:'', fin:'' });
+  renderBazares();
+});
+
+// Edición en vivo y botones de quitar
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f !== undefined) frases[Number(t.dataset.f)][t.dataset.c] = t.value;
+  if (t.dataset.e !== undefined) establecimientos[Number(t.dataset.e)][t.dataset.c] = t.value;
+  if (t.dataset.z !== undefined) bazares[Number(t.dataset.z)][t.dataset.c] = t.value;
+});
+document.addEventListener('click', e => {
+  const q = e.target.closest('.quitar');
+  if (!q) return;
+  if (q.dataset.t === 'frase') frases.splice(Number(q.dataset.i), 1);
+  else if (q.dataset.t === 'bazar') { bazares.splice(Number(q.dataset.i), 1); renderBazares(); }
+  else establecimientos.splice(Number(q.dataset.i), 1);
+  renderFrases(); renderEstab();
+});
+
+// ---------- Enviar registro ----------
+$('#btn-registrar').addEventListener('click', async () => {
+  $('#error-box').style.display = 'none';
+  const cuerpo = {
+    razon_social: $('#razon-social').value,
+    nombre_comercial: $('#nombre-comercial').value,
+    regimen_iva: $('#regimen-iva').value,
+    contacto: $('#contacto').value,
+    tipo_empresa: $('#tipo-empresa').value,
+    giro: $('#giro').value,
+    frases: frases.map(f => ({ nombre: f.nombre, tipo: f.tipo, escenario: f.escenario, fecha_resolucion: f.fecha, resolucion: f.resolucion })),
+    establecimientos: establecimientos.map(e => ({ codigo: e.codigo, nombre_comercial: e.nombre, direccion_fiscal: e.direccion, codigo_postal: e.postal, departamento: e.departamento, municipio: e.municipio })),
+    bazares: bazares.map(b => ({ nombre: b.nombre, lugar: b.lugar, fecha_inicio: b.inicio, fecha_fin: b.fin })),
+    usuario_maestro: {
+      username: $('#mu-username').value,
+      correo: $('#mu-correo').value,
+      contrasena: $('#mu-contra').value,
+      establecimiento_id: Number($('#mu-establecimiento').value) || 0,
+      bodega_id: Number($('#mu-bodega').value) || 0
+    }
+  };
+  try {
+    const res = await fetch('/api/registro', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { mostrarError(data.error || 'No se pudo registrar la empresa'); return; }
+    $('#form-registro').hidden = true;
+    $('#registro-ok').hidden = false;
+    $('#cue-final').textContent = data.cue;
+    $('#btn-copiar-cue').onclick = () => {
+      navigator.clipboard.writeText(data.cue).then(() => { $('#btn-copiar-cue').textContent = '✅ Copiado'; });
+    };
+    window.scrollTo({ top: 0 });
+  } catch (err) {
+    mostrarError('Error de conexión con el servidor: ' + err.message);
+  }
+});
+
+renderFrases();
+renderEstab();
+renderBazares();
+</script>

@@ -1,0 +1,17 @@
+{
+  "name": "prodexa",
+  "version": "1.0.0",
+  "description": "Sistema de Gestión Empresarial para Guatemala",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mysql2": "^3.11.0",
+    "nodemailer": "^6.9.13"
+  }
+}

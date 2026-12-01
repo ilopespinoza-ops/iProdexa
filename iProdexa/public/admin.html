@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iProdexa · Panel del Dueño</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f3f4f6; min-height: 100vh; padding: 30px 16px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { color: #166534; margin-bottom: 6px; }
+  .sub { color: #6b7280; margin-bottom: 22px; font-size: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 18px; }
+  input, select { padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; font-size: 14px; width: 100%; }
+  button { padding: 10px 18px; border: none; border-radius: 10px; background: #166534; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; }
+  button.gray { background: #6b7280; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+  th { background: #166534; color: #fff; }
+  .estado { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .e-activo { background: #dcfce7; color: #166534; }
+  .e-desactivado { background: #fee2e2; color: #b91c1c; }
+  .e-pendiente_pago { background: #fef3c7; color: #92400e; }
+  .hidden { display: none; }
+  .msg { margin-top: 10px; font-size: 14px; color: #b91c1c; }
+  .ok { color: #166534; }
+  select.est { width: 170px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔒 Panel del Dueño · iProdexa</h1>
+  <p class="sub">Control de acceso de las empresas registradas. Solo tú puedes ver esta página.</p>
+
+  <div class="card" id="login">
+    <div style="margin-bottom:12px"><label>Contraseña del panel</label><input type="password" id="pass" placeholder="Contraseña"></div>
+    <button id="btn-entrar">Entrar</button>
+    <p class="msg" id="err"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <button class="gray" id="btn-salir">Cerrar sesión del panel</button>
+      <button id="btn-refrescar" style="margin-left:8px">🔄 Refrescar</button>
+    </div>
+    <table>
+      <thead><tr><th>CUE</th><th>Empresa</th><th>Contacto</th><th>Registrada</th><th>Estado</th><th>Cambiar a</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+<script>
+let pass = localStorage.getItem('iprodexa_panel_pass') || '';
+const hdrs = () => ({ 'Content-Type': 'application/json', 'x-panel-password': pass });
+
+async function cargar() {
+  const r = await fetch('/admin/empresas', { headers: hdrs() });
+  if (r.status === 401 || r.status === 403) { mostrarLogin(); return; }
+  const data = await r.json();
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  const ETIQ = { activo: '✅ Activo', desactivado: '⛔ Desactivado', pendiente_pago: '💳 Pendiente de pago' };
+  const lista = data.empresas || [];
+  document.getElementById('tb').innerHTML = lista.map(e => `<tr>
+    <td><b>${e.cue}</b></td>
+    <td>${e.nombre_comercial || e.razon_social}</td>
+    <td>${e.contacto || '—'}</td>
+    <td>${e.creado ? new Date(e.creado).toLocaleDateString('es-GT') : '—'}</td>
+    <td><span class="estado e-${e.estado}">${ETIQ[e.estado] || e.estado}</span></td>
+    <td>
+      <select class="est" data-sel="${e.id}">
+        <option value="activo">Activo</option>
+        <option value="desactivado">Desactivado</option>
+        <option value="pendiente_pago">Pendiente de pago</option>
+      </select>
+      <button style="margin-left:6px" data-id="${e.id}">Guardar</button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="6">No hay empresas registradas.</td></tr>';
+  document.querySelectorAll('[data-sel]').forEach(s => {
+    const emp = lista.find(x => x.id === Number(s.dataset.sel));
+    s.value = (emp && emp.estado) || 'activo';
+  });
+  document.querySelectorAll('button[data-id]').forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.id;
+    const estado = document.querySelector(`select[data-sel="${id}"]`).value;
+    const r2 = await fetch('/admin/empresas/' + id, { method: 'PUT', headers: hdrs(), body: JSON.stringify({ estado }) });
+    const m = document.getElementById('msg');
+    if (r2.ok) { m.textContent = '✔ Estado actualizado'; m.className = 'msg ok'; cargar(); }
+    else { const d = await r2.json().catch(() => ({})); m.textContent = d.error || 'Error al guardar'; m.className = 'msg'; }
+  }));
+}
+function mostrarLogin() {
+  document.getElementById('panel').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+document.getElementById('btn-entrar').addEventListener('click', async () => {
+  pass = document.getElementById('pass').value;
+  const r = await fetch('/admin/empresas', { headers: hdrs() });
+  if (r.ok) { localStorage.setItem('iprodexa_panel_pass', pass); cargar(); }
+  else document.getElementById('err').textContent = '❌ Contraseña incorrecta';
+});
+document.getElementById('btn-salir').addEventListener('click', () => { localStorage.removeItem('iprodexa_panel_pass'); pass = ''; mostrarLogin(); });
+document.getElementById('btn-refrescar').addEventListener('click', cargar);
+if (pass) cargar();
+</script>
+</body>
+</html>

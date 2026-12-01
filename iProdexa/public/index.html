@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iProdexa – Sistema de Gestión Empresarial</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- ================= LANDING + LOGIN ================= -->
+<div id="landing">
+  <header class="landing-top">
+    <div class="brand">
+      <div class="logo-circle">✓</div>
+      <span class="brand-name">iProdexa</span>
+    </div>
+    <div class="landing-title">
+      <h1>Sistema de Gestión Empresarial para Guatemala</h1>
+      <p>Administra tu inventario, ventas y reportes financieros de manera profesional y eficiente.</p>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-placeholder">
+      <div class="hero-lounge"><span>🛋️</span><p>Tu negocio, gestionado profesionalmente</p></div>
+      <div class="hero-kitchen"><span>🏪</span><p>Minimarket • Tienda • Distribuidora</p></div>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="feature">
+      <div class="feature-icon green">📦</div>
+      <h3>Gestión de Inventario</h3>
+      <p>Control completo de productos, categorías, precios y proveedores.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon blue">📊</div>
+      <h3>Reportes y Análisis</h3>
+      <p>Visualiza ganancias diarias, semanales, mensuales y productos más vendidos.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon purple">👥</div>
+      <h3>Gestión de Clientes</h3>
+      <p>Registra clientes recurrentes y su historial de compras por NIT.</p>
+    </div>
+  </section>
+
+  <section class="login-wrap" id="login-wrap">
+    <div class="login-card">
+      <h2>Acceso Empresarial</h2>
+
+      <!-- Paso 1: CUE -->
+      <div id="cue-step">
+        <p class="login-sub">Paso 1 · Ingresa el CUE (Código Único Empresarial) de tu empresa.</p>
+        <label>CUE de la empresa</label>
+        <input id="cue-input" placeholder="PX-XXXXXX" autocomplete="off" maxlength="10" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:9px;font-size:16px;text-transform:uppercase;letter-spacing:2px">
+        <button class="btn-primary btn-block" id="btn-cue" style="margin-top:14px">Continuar</button>
+        <p class="login-error" id="cue-error"></p>
+        <p class="login-note">¿Tu empresa aún no está registrada? <a href="/registro.html">Regístrala aquí</a></p>
+      </div>
+
+      <!-- Paso 2: usuario + PIN -->
+      <div id="user-step" hidden>
+        <p class="login-sub" id="empresa-nombre" style="font-weight:600"></p>
+        <label>Usuario</label>
+        <div class="user-buttons" id="user-buttons"><p class="empty-hint">Cargando usuarios...</p></div>
+
+        <label>PIN (usa el teclado en pantalla)</label>
+        <div class="pin-display" id="pin-display"></div>
+
+        <div class="keypad" id="keypad">
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+          <button class="key-clear" data-k="C">C</button><button data-k="0">0</button><button class="key-del" data-k="del">⌫</button>
+        </div>
+
+        <button class="btn-primary btn-block" id="btn-login">Iniciar Sesión</button>
+        <p class="login-error" id="login-error"></p>
+        <p class="login-note"><a href="#" id="btn-cambiar-empresa">← Cambiar de empresa</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <p>© 2026 iProdexa · Hecho en Guatemala 🇬🇹</p>
+  </footer>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo-circle">✓</div>
+      <span class="brand-name">iProdexa</span>
+    </div>
+    <div class="header-right">
+      <span id="greeting">Hola</span>
+      <button class="btn-logout" id="btn-logout">Salir</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="home-bar"><button class="btn-green-outline" id="btn-volver-inicio" hidden>🏠 Regresar a Inicio</button></div>
+
+  <main id="view"></main>
+</div>
+
+<div id="modal-overlay" hidden>
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
